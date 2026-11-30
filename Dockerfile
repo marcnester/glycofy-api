@@ -58,7 +58,7 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade --yes \
     && apt-get install --yes --no-install-recommends \
-        "libzstd1>=1.5.7+dfsg-1+deb13u1" \
+        libzstd1 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
     && rm -rf /var/lib/apt/lists/*
 
