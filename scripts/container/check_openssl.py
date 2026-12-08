@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import ssl
 import sys
 from pathlib import Path
@@ -12,7 +13,9 @@ def main():
         p for p in Path("/var/lib/dpkg/status").read_text().split("\n\n") if p.startswith("Package: libssl3t64\n")
     )
     version = next(line.removeprefix("Version: ") for line in record.splitlines() if line.startswith("Version: "))
-    assert ssl.OPENSSL_VERSION_INFO[:3] >= (3, 5, 10)
+    loaded_version = re.match(r"OpenSSL (\d+)\.(\d+)\.(\d+)", ssl.OPENSSL_VERSION)
+    assert loaded_version is not None
+    assert tuple(map(int, loaded_version.groups())) >= (3, 5, 10)
     assert "+glycofy" not in version
     assert ssl.create_default_context().get_ca_certs()
     assert ssl.HAS_TLSv1_3
