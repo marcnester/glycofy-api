@@ -145,3 +145,13 @@ This prevents a green blocking scan based on an older cache than the inventory.
 The weekly job rebuilds main; release publication retains and deploys its exact
 validated image digest. A later weekly build is not proof that an older deployed
 digest has been rescanned with that database.
+
+
+## Official OpenSSL package restoration — December 7, 2026
+
+Debian now provides OpenSSL 3.5.10-1~deb13u1. The runtime builder requires
+that version or newer, replacing the temporary custom 3.5.9 backports. Native
+TLS, certificate loading and library fingerprints are verified across the build
+and final runtime. The OpenSSL fixed-status VEX statements are removed; only the
+independent zlib evidence remains. All raw OpenSSL findings are evaluated normally.
+The earlier backport sections above describe historical release provenance.

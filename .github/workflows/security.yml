@@ -146,17 +146,10 @@ jobs:
           PYTHON
       - name: Verify patched zlib and repeated failed writes
         run: docker run --rm --entrypoint python glycofy:${{ github.sha }} scripts/container/check_zlib.py --vex > zlib-fixed.openvex.json
-      - name: Verify the upstream OpenSSL backport and merge verified fix evidence
+      - name: Verify official OpenSSL runtime and retain only zlib fix evidence
         run: |
-          docker run --rm --entrypoint python glycofy:${{ github.sha }} scripts/container/check_openssl.py --vex > openssl-fixed.openvex.json
-          python - <<'PYTHON'
-          import json
-          from pathlib import Path
-          zlib = json.loads(Path("zlib-fixed.openvex.json").read_text())
-          openssl = json.loads(Path("openssl-fixed.openvex.json").read_text())
-          zlib["statements"].extend(openssl["statements"])
-          Path("runtime-fixed.openvex.json").write_text(json.dumps(zlib, indent=2))
-          PYTHON
+          docker run --rm --entrypoint python glycofy:${{ github.sha }} scripts/container/check_openssl.py
+          cp zlib-fixed.openvex.json runtime-fixed.openvex.json
       - name: Verify migrations and readiness against PostgreSQL in the runtime image
         env:
           DATABASE_URL: postgresql+psycopg://glycofy:glycofy_test@127.0.0.1:5432/glycofy_runtime
@@ -327,7 +320,6 @@ jobs:
             vulnerability-db-metadata.json
             vulnerability-scanner-version.txt
             zlib-fixed.openvex.json
-            openssl-fixed.openvex.json
             runtime-fixed.openvex.json
           retention-days: 30
           if-no-files-found: error
