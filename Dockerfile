@@ -27,9 +27,11 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade --yes \
     && apt-get install --yes --no-install-recommends \
-        libzstd1 libssl3t64 openssl-provider-legacy \
+        libzstd1 libssl3t64 openssl-provider-legacy libc6 libc-bin \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3t64)" ge '3.5.10-1~deb13u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.41-12+deb13u6' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc-bin)" ge '2.41-12+deb13u6' \
     && rm -rf /var/lib/apt/lists/*
 
 # Preserve real dpkg ownership/version metadata for the rebuilt patched library.
